@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Women Health Assistant</title>
+  <style>
+    :root {
+      --rose: #e8a0b4;
+      --rose-light: #f9e4ec;
+      --rose-dark: #c2607a;
+      --lavender: #c9b8e8;
+      --lavender-light: #f0ebfa;
+      --teal: #7ec8c8;
+      --teal-light: #e0f5f5;
+      --text: #3d2c35;
+      --text-muted: #7a6070;
+      --white: #fff;
+      --card-shadow: 0 4px 18px rgba(180,100,130,0.10);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--rose-light);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    /* NAV */
+    nav {
+      background: linear-gradient(135deg, var(--rose-dark), #a0407a);
+      padding: 0 1.5rem;
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+    .nav-inner {
+      max-width: 1100px; margin: auto;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 60px;
+    }
+    .nav-logo { color: #fff; font-size: 1.2rem; font-weight: 700; letter-spacing: .5px; }
+    .nav-logo span { opacity: .8; font-size: .9rem; }
+    .hamburger { display: none; background: none; border: none; cursor: pointer; }
+    .hamburger span { display: block; width: 24px; height: 2px; background: #fff; margin: 5px 0; border-radius: 2px; transition: .3s; }
+    .nav-links { display: flex; gap: .25rem; list-style: none; }
+    .nav-links a {
+      color: rgba(255,255,255,.85); text-decoration: none;
+      padding: .45rem .75rem; border-radius: 8px; font-size: .88rem;
+      transition: background .2s, color .2s;
+    }
+    .nav-links a:hover, .nav-links a.active { background: rgba(255,255,255,.2); color: #fff; }
+    @media(max-width:768px){
+      .hamburger { display: block; }
+      .nav-links { display: none; flex-direction: column; position: absolute; top: 60px; left: 0; right: 0; background: #a0407a; padding: 1rem; gap: .5rem; }
+      .nav-links.open { display: flex; }
+    }
+    /* SECTIONS */
+    section { display: none; padding: 2rem 1.5rem; max-width: 1100px; margin: auto; }
+    section.active { display: block; }
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #f9e4ec, #f0ebfa);
+      border-radius: var(--radius); padding: 3rem 2rem; text-align: center;
+      margin-bottom: 2rem; border: 1px solid #e8d0e0;
+    }
+    .hero h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); color: var(--rose-dark); margin-bottom: .75rem; }
+    .hero p { color: var(--text-muted); font-size: 1.05rem; max-width: 560px; margin: auto; line-height: 1.7; }
+    .hero-emoji { font-size: 3rem; margin-bottom: 1rem; }
+    /* QUICK NAV CARDS */
+    .quick-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem;
+    }
+    .quick-card {
+      background: var(--white); border-radius: var(--radius); padding: 1.5rem 1rem;
+      text-align: center; cursor: pointer; box-shadow: var(--card-shadow);
+      transition: transform .2s, box-shadow .2s; border: 1px solid #f0dde8;
+    }
+    .quick-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(180,100,130,.18); }
+    .quick-card .icon { font-size: 2rem; margin-bottom: .6rem; }
+    .quick-card h3 { font-size: .9rem; color: var(--rose-dark); font-weight: 600; }
+    /* CARDS GRID */
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }
+    .card {
+      background: var(--white); border-radius: var(--radius); padding: 1.5rem;
+      box-shadow: var(--card-shadow); border: 1px solid #f0dde8;
+    }
+    .card h3 { color: var(--rose-dark); margin-bottom: .6rem; font-size: 1rem; }
+    .card p, .card li { color: var(--text-muted); font-size: .92rem; line-height: 1.7; }
+    .card ul { padding-left: 1.2rem; }
+    .card-icon { font-size: 1.6rem; margin-bottom: .5rem; }
+    /* SECTION TITLE */
+    .section-title { font-size: 1.5rem; color: var(--rose-dark); margin-bottom: .4rem; }
+    .section-sub { color: var(--text-muted); margin-bottom: 1.5rem; font-size: .95rem; }
+    /* TRACKER */
+    .tracker-box {
+      background: var(--white); border-radius: var(--radius); padding: 2rem;
+      box-shadow: var(--card-shadow); max-width: 520px; border: 1px solid #f0dde8;
+    }
+    .form-group { margin-bottom: 1.2rem; }
+    label { display: block; font-size: .9rem; color: var(--text-muted); margin-bottom: .4rem; font-weight: 500; }
+    input[type="date"], input[type="number"] {
+      width: 100%; padding: .65rem 1rem; border: 1.5px solid #e0c8d4;
+      border-radius: 10px; font-size: .95rem; color: var(--text);
+      background: var(--rose-light); outline: none; transition: border .2s;
+    }
+    input:focus { border-color: var(--rose-dark); }
+    .btn {
+      background: linear-gradient(135deg, var(--rose-dark), #a0407a);
+      color: #fff; border: none; padding: .75rem 2rem; border-radius: 10px;
+      font-size: 1rem; cursor: pointer; transition: opacity .2s; font-weight: 600;
+    }
+    .btn:hover { opacity: .88; }
+    .result-box {
+      margin-top: 1.5rem; background: var(--rose-light); border-radius: 12px;
+      padding: 1.25rem; border: 1px solid #e8c8d8; display: none;
+    }
+    .result-box.show { display: block; }
+    .result-row { display: flex; justify-content: space-between; padding: .5rem 0; border-bottom: 1px solid #f0dde8; font-size: .92rem; }
+    .result-row:last-child { border: none; }
+    .result-label { color: var(--text-muted); }
+    .result-value { color: var(--rose-dark); font-weight: 600; }
+    .privacy-note { font-size: .8rem; color: var(--text-muted); margin-top: 1rem; display: flex; align-items: center; gap: .4rem; }
+    /* EXERCISE */
+    .exercise-card {
+      background: var(--white); border-radius: var(--radius); padding: 1.5rem;
+      box-shadow: var(--card-shadow); margin-bottom: 1rem; border: 1px solid #f0dde8;
+    }
+    .exercise-card h3 { color: var(--rose-dark); margin-bottom: .5rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+    .exercise-card h3 .toggle-icon { font-size: 1.2rem; transition: transform .3s; }
+    .exercise-card h3.open .toggle-icon { transform: rotate(45deg); }
+    .exercise-steps { display: none; padding-top: .75rem; }
+    .exercise-steps.open { display: block; }
+    .step { display: flex; gap: .75rem; margin-bottom: .75rem; align-items: flex-start; }
+    .step-num {
+      background: var(--rose-light); color: var(--rose-dark); border-radius: 50%;
+      width: 28px; height: 28px; display: flex; align-items: center; justify-content: center;
+      font-size: .8rem; font-weight: 700; flex-shrink: 0;
+    }
+    .step p { color: var(--text-muted); font-size: .9rem; line-height: 1.6; }
+    /* EMERGENCY */
+    .emergency-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+    .helpline-card {
+      background: var(--white); border-radius: var(--radius); padding: 1.25rem;
+      box-shadow: var(--card-shadow); border-left: 4px solid var(--rose-dark);
+    }
+    .helpline-card h4 { color: var(--rose-dark); margin-bottom: .3rem; font-size: .95rem; }
+    .helpline-card .number { font-size: 1.4rem; font-weight: 700; color: var(--text); }
+    .helpline-card p { color: var(--text-muted); font-size: .82rem; margin-top: .25rem; }
+    .safety-tips { background: #fff8e1; border-radius: var(--radius); padding: 1.5rem; margin-top: 1.5rem; border: 1px solid #ffe082; }
+    .safety-tips h3 { color: #b8860b; margin-bottom: .75rem; }
+    .safety-tips li { color: #6d5a00; font-size: .9rem; line-height: 1.8; margin-left: 1.2rem; }
+    /* FAQ */
+    .faq-item { background: var(--white); border-radius: var(--radius); margin-bottom: .75rem; box-shadow: var(--card-shadow); overflow: hidden; border: 1px solid #f0dde8; }
+    .faq-q {
+      padding: 1.1rem 1.25rem; cursor: pointer; display: flex; justify-content: space-between;
+      align-items: center; font-weight: 600; color: var(--text); font-size: .95rem;
+      transition: background .2s;
+    }
+    .faq-q:hover { background: var(--rose-light); }
+    .faq-q .arrow { color: var(--rose-dark); font-size: 1.1rem; transition: transform .3s; }
+    .faq-q.open .arrow { transform: rotate(180deg); }
+    .faq-a { display: none; padding: 0 1.25rem 1.1rem; color: var(--text-muted); font-size: .9rem; line-height: 1.75; }
+    .faq-a.open { display: block; }
+    /* FOOTER */
+    footer {
+      text-align: center; padding: 1.5rem; color: var(--text-muted); font-size: .82rem;
+      border-top: 1px solid #e8d0e0; margin-top: 2rem; background: var(--white);
+    }
+    /* BADGE */
+    .badge { display: inline-block; background: var(--rose-light); color: var(--rose-dark); border-radius: 20px; padding: .2rem .75rem; font-size: .78rem; font-weight: 600; margin-bottom: .75rem; }
+    .badge.teal { background: var(--teal-light); color: #2a7a7a; }
+    .badge.lavender { background: var(--lavender-light); color: #5a3a9a; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">🌸 Women Health Assistant</div>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="#" class="active" data-section="home">🏠 Home</a></li>
+      <li><a href="#" data-section="tracker">📅 Period Tracker</a></li>
+      <li><a href="#" data-section="tips">💡 Health Tips</a></li>
+      <li><a href="#" data-section="exercise">🧘 Wellness Guide</a></li>
+      <li><a href="#" data-section="emergency">🆘 Emergency</a></li>
+      <li><a href="#" data-section="faq">❓ FAQ</a></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- HOME -->
+<section id="home" class="active">
+  <div class="hero">
+    <div class="hero-emoji">🌸</div>
+    <h1>Welcome to Women Health Assistant</h1>
+    <p>Your private, judgment-free space for daily health support. No data is stored — everything stays on your device.</p>
+  </div>
+  <div class="quick-grid">
+    <div class="quick-card" data-goto="tracker"><div class="icon">📅</div><h3>Period Tracker</h3></div>
+    <div class="quick-card" data-goto="tips"><div class="icon">🥗</div><h3>Health Tips</h3></div>
+    <div class="quick-card" data-goto="exercise"><div class="icon">🧘</div><h3>Wellness Guide</h3></div>
+    <div class="quick-card" data-goto="emergency"><div class="icon">🆘</div><h3>Emergency Help</h3></div>
+    <div class="quick-card" data-goto="faq"><div class="icon">❓</div><h3>FAQ</h3></div>
+  </div>
+</section>
+
+<!-- PERIOD TRACKER -->
+<section id="tracker">
+  <h2 class="section-title">📅 Period Tracker</h2>
+  <p class="section-sub">Enter your details to instantly calculate your next period and fertile window. No data is saved.</p>
+  <div class="tracker-box">
+    <div class="form-group">
+      <label for="lastPeriod">Last Period Start Date</label>
+      <input type="date" id="lastPeriod" />
+    </div>
+    <div class="form-group">
+      <label for="cycleLength">Average Cycle Length (days)</label>
+      <input type="number" id="cycleLength" value="28" min="20" max="45" />
+    </div>
+    <div class="form-group">
+      <label for="periodDuration">Period Duration (days)</label>
+      <input type="number" id="periodDuration" value="5" min="2" max="10" />
+    </div>
+    <button class="btn" onclick="calculateCycle()">Calculate</button>
+    <div class="result-box" id="resultBox">
+      <div class="result-row"><span class="result-label">Next Period</span><span class="result-value" id="nextPeriod"></span></div>
+      <div class="result-row"><span class="result-label">Period Ends</span><span class="result-value" id="periodEnd"></span></div>
+      <div class="result-row"><span class="result-label">Fertile Window Starts</span><span class="result-value" id="fertileStart"></span></div>
+      <div class="result-row"><span class="result-label">Fertile Window Ends</span><span class="result-value" id="fertileEnd"></span></div>
+      <div class="result-row"><span class="result-label">Estimated Ovulation</span><span class="result-value" id="ovulation"></span></div>
+    </div>
+    <p class="privacy-note">🔒 This calculator does not store any data. Results are for general guidance only.</p>
+  </div>
+</section>
+
+<!-- HEALTH TIPS -->
+<section id="tips">
+  <h2 class="section-title">💡 Health Tips</h2>
+  <p class="section-sub">Simple, evidence-based tips to support your everyday wellbeing.</p>
+  <div class="cards-grid">
+    <div class="card">
+      <div class="card-icon">🥗</div>
+      <span class="badge">Nutrition</span>
+      <h3>Eat for Your Cycle</h3>
+      <ul>
+        <li>Iron-rich foods (spinach, lentils) during menstruation</li>
+        <li>Magnesium (dark chocolate, nuts) to ease cramps</li>
+        <li>Omega-3s (salmon, flaxseed) to reduce inflammation</li>
+        <li>Stay hydrated — aim for 8 glasses of water daily</li>
+        <li>Limit caffeine and salty foods before your period</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-icon">🚿</div>
+      <span class="badge teal">Hygiene</span>
+      <h3>Intimate Hygiene</h3>
+      <ul>
+        <li>Change pads/tampons every 4–6 hours</li>
+        <li>Use mild, unscented soap for external cleansing only</li>
+        <li>Wear breathable cotton underwear</li>
+        <li>Avoid douching — it disrupts natural pH balance</li>
+        <li>Stay dry and clean to prevent infections</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-icon">🏃</div>
+      <span class="badge lavender">Fitness</span>
+      <h3>Move Your Body</h3>
+      <ul>
+        <li>30 minutes of moderate exercise most days</li>
+        <li>Light yoga or walking during your period</li>
+        <li>Strength training supports bone density</li>
+        <li>Stretching reduces muscle tension and cramps</li>
+        <li>Listen to your body — rest when needed</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧠</div>
+      <span class="badge">Mental Wellness</span>
+      <h3>Mind Matters</h3>
+      <ul>
+        <li>Practice 5–10 minutes of mindfulness daily</li>
+        <li>Journal your mood to spot hormonal patterns</li>
+        <li>Prioritize 7–9 hours of quality sleep</li>
+        <li>Connect with supportive friends or community</li>
+        <li>Seek professional help if mood changes are severe</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-icon">☀️</div>
+      <span class="badge teal">Daily Habits</span>
+      <h3>Healthy Daily Routine</h3>
+      <ul>
+        <li>Start mornings with a glass of warm water</li>
+        <li>Eat balanced meals at regular intervals</li>
+        <li>Take a short walk after meals</li>
+        <li>Limit screen time before bed</li>
+        <li>Schedule regular health check-ups</li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="card-icon">💊</div>
+      <span class="badge lavender">Supplements</span>
+      <h3>Key Nutrients for Women</h3>
+      <ul>
+        <li>Folic acid — essential for reproductive health</li>
+        <li>Vitamin D — supports mood and bone health</li>
+        <li>Iron — prevents anemia, especially post-period</li>
+        <li>Calcium — protects bone density over time</li>
+        <li>Always consult a doctor before supplementing</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- EXERCISE & WELLNESS -->
+<section id="exercise">
+  <h2 class="section-title">🧘 Exercise & Wellness Guide</h2>
+  <p class="section-sub">Step-by-step routines for stress relief, menstrual pain, and overall wellbeing. Tap any routine to expand.</p>
+
+  <div class="exercise-card">
+    <h3 onclick="toggleExercise(this)">🌬️ Box Breathing for Stress Relief <span class="toggle-icon">+</span></h3>
+    <div class="exercise-steps">
+      <div class="step"><div class="step-num">1</div><p>Sit comfortably with your back straight. Close your eyes and relax your shoulders.</p></div>
+      <div class="step"><div class="step-num">2</div><p>Inhale slowly through your nose for 4 counts, feeling your lungs fill completely.</p></div>
+      <div class="step"><div class="step-num">3</div><p>Hold your breath for 4 counts. Stay relaxed — don't tense up.</p></div>
+      <div class="step"><div class="step-num">4</div><p>Exhale slowly through your mouth for 4 counts, releasing all tension.</p></div>
+      <div class="step"><div class="step-num">5</div><p>Hold empty for 4 counts. Repeat the cycle 4–6 times for best results.</p></div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <h3 onclick="toggleExercise(this)">🌸 Yoga for Menstrual Pain Relief <span class="toggle-icon">+</span></h3>
+    <div class="exercise-steps">
+      <div class="step"><div class="step-num">1</div><p>Child's Pose: Kneel, sit back on heels, stretch arms forward on the floor. Hold 1–2 minutes. Relieves lower back pain.</p></div>
+      <div class="step"><div class="step-num">2</div><p>Supine Twist: Lie on your back, bring one knee to chest and gently twist to the opposite side. Hold 30 seconds each side.</p></div>
+      <div class="step"><div class="step-num">3</div><p>Cat-Cow Stretch: On hands and knees, alternate arching and rounding your back slowly. Repeat 10 times.</p></div>
+      <div class="step"><div class="step-num">4</div><p>Legs Up the Wall: Lie on your back and rest legs vertically against a wall. Hold 5 minutes to reduce bloating.</p></div>
+      <div class="step"><div class="step-num">5</div><p>Savasana: Lie flat, arms at sides, eyes closed. Focus on slow breathing for 5 minutes to fully relax.</p></div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <h3 onclick="toggleExercise(this)">💆 Progressive Muscle Relaxation <span class="toggle-icon">+</span></h3>
+    <div class="exercise-steps">
+      <div class="step"><div class="step-num">1</div><p>Lie down comfortably. Take three slow, deep breaths to settle in.</p></div>
+      <div class="step"><div class="step-num">2</div><p>Tense your feet muscles tightly for 5 seconds, then release completely. Notice the difference.</p></div>
+      <div class="step"><div class="step-num">3</div><p>Move up to calves, thighs, abdomen — tense each group for 5 seconds, then release.</p></div>
+      <div class="step"><div class="step-num">4</div><p>Continue with hands, arms, shoulders, and face. Scrunch each area, then let go.</p></div>
+      <div class="step"><div class="step-num">5</div><p>End with a full-body scan. Breathe deeply and rest for 2–3 minutes in total relaxation.</p></div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <h3 onclick="toggleExercise(this)">🚶 10-Minute Mood-Boosting Walk <span class="toggle-icon">+</span></h3>
+    <div class="exercise-steps">
+      <div class="step"><div class="step-num">1</div><p>Put on comfortable shoes and step outside or find a clear indoor space.</p></div>
+      <div class="step"><div class="step-num">2</div><p>Walk at a comfortable pace for 2 minutes to warm up. Swing your arms naturally.</p></div>
+      <div class="step"><div class="step-num">3</div><p>Pick up the pace slightly for 6 minutes. Focus on your breathing — in through nose, out through mouth.</p></div>
+      <div class="step"><div class="step-num">4</div><p>Slow down for the final 2 minutes. Take deep breaths and notice how your body feels.</p></div>
+      <div class="step"><div class="step-num">5</div><p>Stretch your calves and hamstrings for 1–2 minutes after finishing. Drink a glass of water.</p></div>
+    </div>
+  </div>
+
+  <div class="exercise-card">
+    <h3 onclick="toggleExercise(this)">🌙 Bedtime Wind-Down Routine <span class="toggle-icon">+</span></h3>
+    <div class="exercise-steps">
+      <div class="step"><div class="step-num">1</div><p>Dim lights 30 minutes before bed. Put your phone on Do Not Disturb.</p></div>
+      <div class="step"><div class="step-num">2</div><p>Do 5 minutes of gentle neck and shoulder rolls to release tension from the day.</p></div>
+      <div class="step"><div class="step-num">3</div><p>Write 3 things you're grateful for in a journal. This shifts your mind to a positive state.</p></div>
+      <div class="step"><div class="step-num">4</div><p>Practice 4-7-8 breathing: inhale 4 counts, hold 7, exhale 8. Repeat 4 times.</p></div>
+      <div class="step"><div class="step-num">5</div><p>Lie in a comfortable position and do a quick body scan, releasing any remaining tension.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- EMERGENCY -->
+<section id="emergency">
+  <h2 class="section-title">🆘 Emergency & Helplines</h2>
+  <p class="section-sub">Important contacts and safety information. Save these numbers in your phone.</p>
+  <div class="emergency-grid">
+    <div class="helpline-card">
+      <h4>🚨 Emergency Services</h4>
+      <div class="number">911</div>
+      <p>Police, Fire, Ambulance — USA</p>
+    </div>
+    <div class="helpline-card">
+      <h4>🏥 Medical Emergency</h4>
+      <div class="number">112</div>
+      <p>International emergency number (works in most countries)</p>
+    </div>
+    <div class="helpline-card">
+      <h4>💜 Domestic Violence Hotline</h4>
+      <div class="number">1-800-799-7233</div>
+      <p>National DV Hotline — 24/7 confidential support</p>
+    </div>
+    <div class="helpline-card">
+      <h4>🧠 Mental Health Crisis</h4>
+      <div class="number">988</div>
+      <p>Suicide & Crisis Lifeline — call or text, 24/7</p>
+    </div>
+    <div class="helpline-card">
+      <h4>🌸 Sexual Assault Hotline</h4>
+      <div class="number">1-800-656-4673</div>
+      <p>RAINN — confidential support, 24/7</p>
+    </div>
+    <div class="helpline-card">
+      <h4>💊 Poison Control</h4>
+      <div class="number">1-800-222-1222</div>
+      <p>USA Poison Control Center — 24/7</p>
+    </div>
+    <div class="helpline-card">
+      <h4>🤰 Pregnancy Support</h4>
+      <div class="number">1-800-672-2296</div>
+      <p>Pregnancy & Parenting support line</p>
+    </div>
+    <div class="helpline-card">
+      <h4>📞 Women's Health Info</h4>
+      <div class="number">1-800-994-9662</div>
+      <p>Office on Women's Health — free health info</p>
+    </div>
+  </div>
+
+  <div class="safety-tips">
+    <h3>⚠️ Personal Safety Tips</h3>
+    <ul>
+      <li>Share your location with a trusted person when going out alone</li>
+      <li>Keep emergency contacts saved and easily accessible on your phone</li>
+      <li>Trust your instincts — if something feels wrong, leave the situation</li>
+      <li>Have a code word with friends/family to signal you need help discreetly</li>
+      <li>Know the location of the nearest hospital and urgent care clinic</li>
+      <li>Keep a small emergency kit with basic medications and first aid supplies</li>
+      <li>If you feel unsafe online, use privacy settings and report harassment immediately</li>
+      <li>Seek medical attention promptly for unusual symptoms — don't delay care</li>
+    </ul>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <h2 class="section-title">❓ Frequently Asked Questions</h2>
+  <p class="section-sub">Common questions about women's health. Tap a question to reveal the answer.</p>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">What is a normal menstrual cycle length? <span class="arrow">▼</span></div>
+    <div class="faq-a">A typical cycle ranges from 21 to 35 days, with 28 days being the average. Cycles can vary month to month and still be considered normal. Consistent cycles shorter than 21 days or longer than 35 days are worth discussing with a healthcare provider.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">How can I relieve menstrual cramps naturally? <span class="arrow">▼</span></div>
+    <div class="faq-a">Several natural approaches can help: applying a heating pad to your lower abdomen, gentle yoga or stretching, staying hydrated, eating anti-inflammatory foods (ginger, turmeric, omega-3s), and light exercise like walking. Magnesium-rich foods like dark chocolate and nuts may also reduce cramping. If cramps are severe, consult a doctor.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">What causes irregular periods? <span class="arrow">▼</span></div>
+    <div class="faq-a">Irregular periods can be caused by stress, significant weight changes, excessive exercise, thyroid disorders, polycystic ovary syndrome (PCOS), hormonal imbalances, or certain medications. Occasional irregularity is normal, but persistent irregularity should be evaluated by a healthcare professional.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">When should I see a doctor about my period? <span class="arrow">▼</span></div>
+    <div class="faq-a">See a doctor if you experience: periods lasting more than 7 days, very heavy bleeding (soaking a pad/tampon every hour), severe pain that disrupts daily life, bleeding between periods, no period for 3+ months (if not pregnant), or sudden changes in your cycle pattern.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">What is PMS and how can I manage it? <span class="arrow">▼</span></div>
+    <div class="faq-a">Premenstrual Syndrome (PMS) includes physical and emotional symptoms in the 1–2 weeks before your period: bloating, mood swings, fatigue, breast tenderness, and irritability. Management strategies include regular exercise, reducing caffeine and salt, getting enough sleep, stress management techniques, and in some cases, supplements like vitamin B6 or magnesium.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">How do I calculate my fertile window? <span class="arrow">▼</span></div>
+    <div class="faq-a">Ovulation typically occurs about 14 days before your next period. Your fertile window is roughly 5 days before ovulation plus the day of ovulation itself. For a 28-day cycle, ovulation is around day 14, making days 10–15 the most fertile. Use our Period Tracker above for a personalized calculation.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">What nutrients are especially important for women? <span class="arrow">▼</span></div>
+    <div class="faq-a">Key nutrients for women include: iron (to replace losses during menstruation), calcium and vitamin D (for bone health), folic acid (critical for reproductive health and pregnancy), omega-3 fatty acids (for heart and brain health), and magnesium (for muscle function and mood). A balanced diet with plenty of vegetables, whole grains, and lean proteins covers most needs.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">How does stress affect my menstrual cycle? <span class="arrow">▼</span></div>
+    <div class="faq-a">High stress elevates cortisol levels, which can interfere with the hormones that regulate your cycle. This can cause delayed periods, missed periods, heavier or lighter flow, or increased PMS symptoms. Managing stress through exercise, mindfulness, adequate sleep, and social support can help regulate your cycle over time.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">Is it safe to exercise during my period? <span class="arrow">▼</span></div>
+    <div class="faq-a">Yes, exercise during your period is generally safe and can actually help reduce cramps and improve mood by releasing endorphins. Light to moderate activities like walking, yoga, and swimming are great options. Avoid very intense workouts if you're experiencing heavy flow or significant fatigue. Listen to your body and rest when needed.</div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q" onclick="toggleFaq(this)">What are signs of a vaginal infection? <span class="arrow">▼</span></div>
+    <div class="faq-a">Common signs include unusual discharge (change in color, consistency, or amount), itching or burning, unpleasant odor, or discomfort during urination. Yeast infections and bacterial vaginosis are common and treatable. If you notice these symptoms, consult a healthcare provider for proper diagnosis and treatment rather than self-treating.</div>
+  </div>
+</section>
+
+<footer>
+  <p>🌸 Women Health Assistant &nbsp;|&nbsp; For informational purposes only — not a substitute for professional medical advice.</p>
+  <p style="margin-top:.4rem;">🔒 No personal data is collected or stored. Your privacy is fully protected.</p>
+</footer>
+
+<script>
+  // --- NAVIGATION ---
+  const sections = document.querySelectorAll('section');
+  const navLinks = document.querySelectorAll('.nav-links a');
+
+  function showSection(id) {
+    sections.forEach(s => s.classList.remove('active'));
+    navLinks.forEach(a => a.classList.remove('active'));
+    const target = document.getElementById(id);
+    if (target) target.classList.add('active');
+    const link = document.querySelector(`.nav-links a[data-section="${id}"]`);
+    if (link) link.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // close mobile menu
+    document.getElementById('navLinks').classList.remove('open');
+  }
+
+  navLinks.forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      showSection(a.dataset.section);
+    });
+  });
+
+  document.querySelectorAll('.quick-card').forEach(card => {
+    card.addEventListener('click', () => showSection(card.dataset.goto));
+  });
+
+  document.getElementById('hamburger').addEventListener('click', () => {
+    document.getElementById('navLinks').classList.toggle('open');
+  });
+
+  // --- PERIOD TRACKER ---
+  function formatDate(d) {
+    return d.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' });
+  }
+
+  function addDays(date, days) {
+    const d = new Date(date);
+    d.setDate(d.getDate() + days);
+    return d;
+  }
+
+  function calculateCycle() {
+    const lastPeriodVal = document.getElementById('lastPeriod').value;
+    const cycleLen = parseInt(document.getElementById('cycleLength').value) || 28;
+    const periodDur = parseInt(document.getElementById('periodDuration').value) || 5;
+
+    if (!lastPeriodVal) {
+      alert('Please enter your last period start date.');
+      return;
+    }
+
+    const last = new Date(lastPeriodVal);
+    const nextPeriod = addDays(last, cycleLen);
+    const periodEnd = addDays(nextPeriod, periodDur - 1);
+    const ovulation = addDays(nextPeriod, -14);
+    const fertileStart = addDays(ovulation, -5);
+    const fertileEnd = addDays(ovulation, 1);
+
+    document.getElementById('nextPeriod').textContent = formatDate(nextPeriod);
+    document.getElementById('periodEnd').textContent = formatDate(periodEnd);
+    document.getElementById('fertileStart').textContent = formatDate(fertileStart);
+    document.getElementById('fertileEnd').textContent = formatDate(fertileEnd);
+    document.getElementById('ovulation').textContent = formatDate(ovulation);
+
+    const box = document.getElementById('resultBox');
+    box.classList.add('show');
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  // --- EXERCISE TOGGLE ---
+  function toggleExercise(header) {
+    const steps = header.nextElementSibling;
+    const isOpen = steps.classList.contains('open');
+    // close all
+    document.querySelectorAll('.exercise-steps').forEach(s => s.classList.remove('open'));
+    document.querySelectorAll('.exercise-card h3').forEach(h => h.classList.remove('open'));
+    if (!isOpen) {
+      steps.classList.add('open');
+      header.classList.add('open');
+    }
+  }
+
+  // --- FAQ TOGGLE ---
+  function toggleFaq(question) {
+    const answer = question.nextElementSibling;
+    const isOpen = answer.classList.contains('open');
+    // close all
+    document.querySelectorAll('.faq-a').forEach(a => a.classList.remove('open'));
+    document.querySelectorAll('.faq-q').forEach(q => q.classList.remove('open'));
+    if (!isOpen) {
+      answer.classList.add('open');
+      question.classList.add('open');
+    }
+  }
+
+  // Set today as max date for period tracker
+  document.getElementById('lastPeriod').max = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
